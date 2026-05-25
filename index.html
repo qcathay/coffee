@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>NOC Coffee · Keith's Guide</title>
+<style>
+  :root {
+    --cream: #F7F2EA;
+    --parchment: #EDE4D2;
+    --espresso: #1E1208;
+    --roast: #3D2010;
+    --caramel: #B8692A;
+    --gold: #C9893E;
+    --milk: #D9CCBA;
+    --card-bg: #FDFAF5;
+    font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--cream);
+    color: var(--espresso);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: var(--espresso);
+    padding: 1.4rem 1.6rem 1.2rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-brand { line-height: 1; }
+  .header-noc { font-size: 2rem; font-weight: 700; letter-spacing: 0.12em; color: var(--gold); display: block; }
+  .header-sub { font-size: 0.6rem; letter-spacing: 0.28em; color: rgba(255,255,255,0.45); text-transform: uppercase; display: block; margin-top: 0.15rem; }
+  .header-keith { text-align: right; }
+  .header-keith-name { font-size: 0.7rem; color: var(--gold); letter-spacing: 0.08em; }
+  .header-keith-role { font-size: 0.55rem; color: rgba(255,255,255,0.35); letter-spacing: 0.15em; text-transform: uppercase; display: block; margin-top: 0.1rem; }
+
+  /* ── QUIZ ── */
+  .quiz-wrap { max-width: 480px; margin: 0 auto; padding: 0 1.2rem 5rem; }
+  .step-intro { padding: 2rem 0 1.4rem; text-align: center; animation: fadeSlide 0.5s ease both; }
+  .step-eyebrow { font-size: 0.58rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--caramel); margin-bottom: 0.6rem; }
+  .step-q-zh { font-size: 1.4rem; font-weight: 600; line-height: 1.4; color: var(--espresso); margin-bottom: 0.3rem; }
+  .step-q-en { font-size: 0.75rem; color: var(--caramel); font-weight: 400; letter-spacing: 0.06em; opacity: 0.85; }
+
+  .progress-bar { display: flex; gap: 5px; margin-bottom: 1.8rem; justify-content: center; }
+  .progress-dot { height: 3px; flex: 1; max-width: 48px; border-radius: 2px; background: var(--milk); transition: background 0.4s ease; }
+  .progress-dot.done { background: var(--caramel); }
+  .progress-dot.active { background: var(--gold); }
+
+  .options-grid { display: grid; gap: 0.75rem; }
+  .options-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  .options-grid.cols-1 { grid-template-columns: 1fr; }
+
+  .opt-btn {
+    background: var(--card-bg); border: 1.5px solid var(--parchment); border-radius: 14px;
+    padding: 1rem 1rem 0.9rem; text-align: left; cursor: pointer;
+    transition: border-color 0.25s, background 0.25s, transform 0.15s;
+    -webkit-tap-highlight-color: transparent; animation: fadeSlide 0.4s ease both;
+    position: relative; overflow: hidden;
+  }
+  .opt-btn::after { content: ''; position: absolute; inset: 0; background: var(--caramel); opacity: 0; transition: opacity 0.2s; }
+  .opt-btn:active { transform: scale(0.97); }
+  .opt-btn:active::after { opacity: 0.06; }
+  .opt-btn.selected { border-color: var(--caramel); background: #FEF6EC; }
+  .opt-icon { font-size: 1.6rem; margin-bottom: 0.5rem; display: block; }
+  .opt-zh { font-size: 0.92rem; font-weight: 600; color: var(--espresso); display: block; line-height: 1.3; }
+  .opt-en { font-size: 0.62rem; color: var(--caramel); letter-spacing: 0.06em; margin-top: 0.18rem; display: block; }
+  .opt-check {
+    position: absolute; top: 0.7rem; right: 0.8rem; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--caramel); display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: scale(0.5); transition: opacity 0.25s, transform 0.25s;
+  }
+  .opt-btn.selected .opt-check { opacity: 1; transform: scale(1); }
+  .opt-check svg { width: 10px; height: 10px; }
+
+  .next-btn {
+    width: 100%; margin-top: 1.4rem; padding: 1rem; background: var(--espresso); color: var(--gold);
+    border: none; border-radius: 14px; font-size: 0.88rem; font-weight: 600; letter-spacing: 0.08em;
+    cursor: pointer; transition: opacity 0.3s, transform 0.15s; -webkit-tap-highlight-color: transparent;
+  }
+  .next-btn:disabled { opacity: 0.3; pointer-events: none; }
+  .next-btn:active { transform: scale(0.98); }
+  .next-btn .btn-en { font-size: 0.6rem; opacity: 0.6; display: block; letter-spacing: 0.15em; margin-top: 0.1rem; }
+
+  /* ── RESULTS ── */
+  .results-wrap { display: none; animation: fadeSlide 0.6s ease both; }
+  .results-wrap.show { display: block; }
+
+  .results-header { background: var(--espresso); padding: 2rem 1.6rem 1.6rem; text-align: center; margin-bottom: 1.4rem; }
+  .results-eyebrow { font-size: 0.58rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); opacity: 0.7; margin-bottom: 0.5rem; }
+  .results-title-zh { font-size: 1.5rem; font-weight: 700; color: #fff; line-height: 1.3; }
+  .results-title-en { font-size: 0.72rem; color: var(--gold); opacity: 0.7; letter-spacing: 0.06em; margin-top: 0.2rem; }
+
+  .results-list { padding: 0 1.2rem 2rem; }
+  .result-card { background: var(--card-bg); border-radius: 18px; overflow: hidden; margin-bottom: 1.2rem; box-shadow: 0 2px 16px rgba(44,26,14,0.08); animation: fadeSlide 0.5s ease both; }
+  .result-card:nth-child(1) { animation-delay: 0.05s; }
+  .result-card:nth-child(2) { animation-delay: 0.12s; }
+  .result-card:nth-child(3) { animation-delay: 0.19s; }
+
+  .result-top { padding: 1.2rem 1.2rem 1rem; display: flex; align-items: flex-start; gap: 0.9rem; border-bottom: 1px solid var(--parchment); }
+  .result-emoji { font-size: 2.2rem; flex-shrink: 0; line-height: 1; }
+  .result-info { flex: 1; }
+  .result-rank { font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--caramel); margin-bottom: 0.25rem; }
+  .result-name-zh { font-size: 1.15rem; font-weight: 700; color: var(--espresso); line-height: 1.2; }
+  .result-name-en { font-size: 0.65rem; color: var(--caramel); letter-spacing: 0.06em; margin-top: 0.15rem; }
+  .result-match { background: var(--espresso); color: var(--gold); font-size: 0.7rem; font-weight: 700; padding: 0.3rem 0.6rem; border-radius: 8px; flex-shrink: 0; align-self: center; }
+
+  .result-body { padding: 1rem 1.2rem; }
+  .result-desc-zh { font-size: 0.82rem; line-height: 1.7; color: var(--espresso); margin-bottom: 0.4rem; }
+  .result-desc-en { font-size: 0.68rem; line-height: 1.6; color: var(--roast); opacity: 0.55; }
+
+  .result-profile { margin-top: 1rem; }
+  .rp-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+  .rp-label { font-size: 0.58rem; width: 56px; flex-shrink: 0; color: var(--espresso); opacity: 0.55; }
+  .rp-track { flex: 1; height: 4px; background: var(--parchment); border-radius: 2px; overflow: hidden; }
+  .rp-fill { height: 100%; background: var(--caramel); border-radius: 2px; width: 0; transition: width 1s cubic-bezier(0.4,0,0.2,1) 0.5s; }
+
+  .notes-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--parchment); }
+  .note-chip { font-size: 0.6rem; letter-spacing: 0.08em; color: var(--roast); background: var(--parchment); padding: 0.28rem 0.65rem; border-radius: 20px; }
+
+  .keith-quote { margin-top: 0.9rem; padding: 0.9rem; background: #FEF6EC; border-radius: 10px; border-left: 3px solid var(--caramel); }
+  .kq-label { font-size: 0.52rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--caramel); margin-bottom: 0.35rem; }
+  .kq-zh { font-size: 0.78rem; line-height: 1.65; color: var(--roast); }
+  .kq-en { font-size: 0.65rem; line-height: 1.6; color: var(--roast); opacity: 0.55; margin-top: 0.25rem; }
+
+  /* ── RESTART BUTTON — hidden easter egg trigger ── */
+  .restart-btn {
+    display: block;
+    width: calc(100% - 2.4rem);
+    margin: 0 1.2rem 2.5rem;
+    padding: 0.9rem;
+    border: 1.5px solid var(--espresso);
+    background: transparent;
+    color: var(--espresso);
+    border-radius: 14px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.25s, color 0.25s, border-color 0.25s;
+    position: relative;
+    user-select: none;
+  }
+  .restart-btn:active { background: var(--espresso); color: var(--gold); }
+  .restart-btn .btn-en { font-size: 0.58rem; opacity: 0.5; display: block; margin-top: 0.1rem; }
+
+  /* Tap-count pulse ring — subtle secret hint */
+  .restart-btn.pulse-1::after,
+  .restart-btn.pulse-2::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 16px;
+    border: 2px solid var(--caramel);
+    opacity: 0;
+    animation: pulseRing 0.45s ease forwards;
+  }
+  @keyframes pulseRing {
+    0%   { opacity: 0.8; transform: scale(1); }
+    100% { opacity: 0;   transform: scale(1.04); }
+  }
+
+  /* ── EASTER EGG OVERLAY ── */
+  .egg-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .egg-overlay.open { opacity: 1; pointer-events: all; }
+
+  /* Full-screen confetti canvas behind card */
+  #eggCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+  }
+
+  /* Dark blur backdrop */
+  .egg-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(10,4,0,0.82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  /* Card */
+  .egg-card {
+    position: relative;
+    z-index: 2;
+    width: min(320px, 86vw);
+    background: var(--espresso);
+    border-radius: 28px;
+    overflow: hidden;
+    text-align: center;
+    padding: 2.8rem 2rem 2.2rem;
+    transform: scale(0.75) translateY(40px);
+    opacity: 0;
+    transition: transform 0.55s cubic-bezier(0.34,1.56,0.64,1), opacity 0.4s ease;
+  }
+  .egg-overlay.open .egg-card {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+
+  /* Cup animation */
+  .egg-cup-wrap { position: relative; display: inline-block; margin-bottom: 1.4rem; }
+  .egg-cup { font-size: 4rem; display: block; animation: cupBounce 2.8s ease-in-out infinite; }
+  @keyframes cupBounce {
+    0%,100% { transform: translateY(0) rotate(-2deg); }
+    50%      { transform: translateY(-10px) rotate(2deg); }
+  }
+  .egg-hearts { position: absolute; inset: 0; pointer-events: none; }
+  .eh { position: absolute; font-size: 0.85rem; color: var(--gold); opacity: 0; animation: heartRise 2.2s ease-in-out infinite; }
+  .eh1 { left:-12px; top:40%; animation-delay:0s; }
+  .eh2 { right:-10px; top:35%; animation-delay:0.45s; }
+  .eh3 { left:10%; top:-4px; animation-delay:0.9s; }
+  .eh4 { right:12%; top:0; animation-delay:1.3s; }
+  .eh5 { left:38%; top:-8px; animation-delay:1.75s; }
+  @keyframes heartRise {
+    0%   { opacity:0; transform:translateY(0) scale(0.4); }
+    35%  { opacity:1; }
+    100% { opacity:0; transform:translateY(-30px) scale(1.1); }
+  }
+
+  .egg-label { font-size: 0.58rem; letter-spacing: 0.28em; color: var(--gold); opacity: 0.6; text-transform: uppercase; margin-bottom: 0.55rem; }
+  .egg-title { font-size: 1.75rem; font-weight: 800; color: #fff; line-height: 1.2; letter-spacing: -0.01em; margin-bottom: 1rem; }
+  .egg-msg { font-size: 0.74rem; color: rgba(255,255,255,0.52); line-height: 1.75; letter-spacing: 0.02em; }
+  .egg-divider { width: 32px; height: 1px; background: var(--gold); opacity: 0.3; margin: 1.2rem auto; }
+  .egg-sig { font-size: 0.6rem; letter-spacing: 0.2em; color: var(--gold); opacity: 0.45; }
+
+  /* 返回主頁 button — appears after egg */
+  .egg-home-btn {
+    display: block;
+    margin: 1.6rem auto 0;
+    padding: 0.75rem 1.8rem;
+    background: var(--gold);
+    color: var(--espresso);
+    border: none;
+    border-radius: 50px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.5s 1.2s ease, transform 0.5s 1.2s ease, background 0.2s;
+  }
+  .egg-overlay.open .egg-home-btn { opacity: 1; transform: translateY(0); }
+  .egg-home-btn:active { background: #e0a050; }
+  .egg-home-btn .btn-en { font-size: 0.58rem; opacity: 0.6; display: block; margin-top: 0.08rem; letter-spacing: 0.14em; }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-brand">
+    <span class="header-noc">NOC</span>
+    <span class="header-sub">Coffee · Hong Kong</span>
+  </div>
+  <div class="header-keith">
+    <span class="header-keith-name">Keith 為您推介</span>
+    <span class="header-keith-role">Head Barista</span>
+  </div>
+</header>
+
+<!-- QUIZ -->
+<div class="quiz-wrap" id="quizWrap">
+  <div class="step-intro" id="stepIntro">
+    <p class="step-eyebrow" id="stepEyebrow"></p>
+    <p class="step-q-zh" id="stepQzh"></p>
+    <p class="step-q-en" id="stepQen"></p>
+  </div>
+  <div class="progress-bar" id="progressBar"></div>
+  <div class="options-grid" id="optionsGrid"></div>
+  <button class="next-btn" id="nextBtn" disabled>
+    繼續 <span class="btn-en">CONTINUE</span>
+  </button>
+</div>
+
+<!-- RESULTS -->
+<div class="results-wrap" id="resultsWrap">
+  <div class="results-header">
+    <p class="results-eyebrow">Keith 的推介 · Keith's Picks</p>
+    <p class="results-title-zh" id="resultsTitle"></p>
+    <p class="results-title-en" id="resultsTitleEn"></p>
+  </div>
+  <div class="results-list" id="resultsList"></div>
+
+  <!-- Restart = hidden easter egg trigger (3 taps) -->
+  <button class="restart-btn" id="restartBtn">
+    重新開始
+    <span class="btn-en">START OVER</span>
+  </button>
+</div>
+
+<!-- EASTER EGG OVERLAY (full-screen) -->
+<div class="egg-overlay" id="eggOverlay">
+  <div class="egg-backdrop"></div>
+  <canvas id="eggCanvas"></canvas>
+  <div class="egg-card">
+    <div class="egg-cup-wrap">
+      <span class="egg-cup">☕</span>
+      <div class="egg-hearts">
+        <span class="eh eh1">♥</span>
+        <span class="eh eh2">♥</span>
+        <span class="eh eh3">♥</span>
+        <span class="eh eh4">♥</span>
+        <span class="eh eh5">♥</span>
+      </div>
+    </div>
+    <p class="egg-label">致最好的 Barista</p>
+    <h2 class="egg-title">Thank You Keith 🥹</h2>
+    <p class="egg-msg">Every cup you pour is a little act of love.<br>Hong Kong is lucky to have you.</p>
+    <div class="egg-divider"></div>
+    <p class="egg-sig">— From everyone at NOC —</p>
+    <button class="egg-home-btn" id="eggHomeBtn">
+      返回主頁
+      <span class="btn-en">BACK TO HOME</span>
+    </button>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const steps = [
+  {
+    id: 'temp', eyebrow: '第 1 步 · Step 1 of 4',
+    zh: '今天想喝熱的還是凍的？', en: 'Hot or cold today?', layout: 'cols-2',
+    options: [
+      { icon: '☕', zh: '熱飲', en: 'Hot', value: 'hot' },
+      { icon: '🧊', zh: '凍飲', en: 'Cold / Iced', value: 'cold' },
+    ]
+  },
+  {
+    id: 'milk', eyebrow: '第 2 步 · Step 2 of 4',
+    zh: '您喜歡加奶嗎？', en: 'Do you prefer milk in your coffee?', layout: 'cols-2',
+    options: [
+      { icon: '🥛', zh: '喜歡奶味', en: 'Yes, milky', value: 'milk' },
+      { icon: '⚫', zh: '純黑咖啡', en: 'Black only', value: 'black' },
+      { icon: '🌾', zh: '植物奶', en: 'Plant-based milk', value: 'oat' },
+      { icon: '🤷', zh: '隨便', en: 'No preference', value: 'any' },
+    ]
+  },
+  {
+    id: 'strength', eyebrow: '第 3 步 · Step 3 of 4',
+    zh: '您偏好咖啡的濃度？', en: 'How strong do you like your coffee?', layout: 'cols-1',
+    options: [
+      { icon: '💪', zh: '越濃越好', en: 'Strong & bold', value: 'strong' },
+      { icon: '⚖️', zh: '適中平衡', en: 'Balanced', value: 'medium' },
+      { icon: '🌸', zh: '清淡花果香', en: 'Light & floral', value: 'light' },
+    ]
+  },
+  {
+    id: 'mood', eyebrow: '第 4 步 · Step 4 of 4',
+    zh: '今天想要哪種心情？', en: 'What vibe are you going for today?', layout: 'cols-2',
+    options: [
+      { icon: '⚡', zh: '提神醒腦', en: 'Energy boost', value: 'energise' },
+      { icon: '😌', zh: '放鬆享受', en: 'Relaxed & slow', value: 'relax' },
+      { icon: '✨', zh: '嘗試新奇', en: 'Try something new', value: 'adventurous' },
+      { icon: '🏠', zh: '熟悉經典', en: 'Classic & familiar', value: 'classic' },
+    ]
+  }
+];
+
+const drinks = [
+  {
+    emoji: '☕', nameZh: '招牌 Flat White', nameEn: 'Signature Flat White',
+    tags: ['hot','milk','medium','classic','relax','energise'],
+    profile: { acidity:28, sweetness:62, body:78, bitterness:42 },
+    notes: ['牛奶朱古力','焦糖','榛子','Milk Choc','Caramel','Hazelnut'],
+    descZh: '順滑絲般的雙份 Ristretto 配上細膩奶泡，是 NOC 最受歡迎的經典之選。',
+    descEn: "A velvety double ristretto with silky microfoam. NOC's most beloved classic.",
+    keithZh: '這是我每天必做的一杯。每一口都是對 Espresso 最誠實的表達。',
+    keithEn: 'This is the cup I make every single day. Honest, precise, and deeply satisfying.'
+  },
+  {
+    emoji: '🌸', nameZh: '埃塞俄比亞手沖', nameEn: 'Ethiopian Pour Over',
+    tags: ['hot','black','light','adventurous','relax'],
+    profile: { acidity:82, sweetness:68, body:32, bitterness:18 },
+    notes: ['茉莉花','藍莓','佛手柑','Jasmine','Blueberry','Bergamot'],
+    descZh: '高海拔耶加雪菲單品豆，花香果味層次豐富，像一首精緻的咖啡詩篇。',
+    descEn: 'Single-origin Yirgacheffe, light-roasted and hand-poured to order.',
+    keithZh: '第一次試杯這支豆的時候我驚呆了。它完全改變了我對咖啡的想像。',
+    keithEn: 'My first cupping of this lot left me speechless. It redefined everything for me.'
+  },
+  {
+    emoji: '🧊', nameZh: '冰拿鐵', nameEn: 'Iced Latte',
+    tags: ['cold','milk','medium','classic','relax','energise'],
+    profile: { acidity:34, sweetness:55, body:60, bitterness:38 },
+    notes: ['黑朱古力','杏仁','清柑橘','Dark Choc','Almond','Citrus'],
+    descZh: '濃縮咖啡加冰，配上新鮮全脂牛奶。下午的完美救星，簡單而精準。',
+    descEn: 'Espresso over ice with cold whole milk. Simple, precise, and perfectly refreshing.',
+    keithZh: '下午兩點到四點，全香港都在喝這杯。我為冰的稀釋專門調整了研磨度。',
+    keithEn: 'Between 2 and 4pm, the whole city orders this. I dial the grind specifically for ice dilution.'
+  },
+  {
+    emoji: '🫧', nameZh: '冷萃通寧', nameEn: 'Cold Brew Tonic',
+    tags: ['cold','black','any','adventurous','light','relax'],
+    profile: { acidity:48, sweetness:44, body:55, bitterness:30 },
+    notes: ['深色莓果','橙皮','奎寧','Dark Berry','Orange Zest','Quinine'],
+    descZh: '二十小時冷萃濃縮加頂級通寧水，橙皮點綴。介乎雞尾酒與咖啡之間的驚喜。',
+    descEn: 'Twenty-hour cold brew over premium tonic, finished with orange zest.',
+    keithZh: '客人總是先皺眉，喝一口之後立刻再點一杯。這就是 NOC 的精神。',
+    keithEn: "Guests always raise an eyebrow — then immediately order a second. That's the NOC spirit."
+  },
+  {
+    emoji: '🤎', nameZh: 'Cortado', nameEn: 'Cortado',
+    tags: ['hot','milk','strong','classic','energise'],
+    profile: { acidity:40, sweetness:42, body:65, bitterness:58 },
+    notes: ['苦甜可可','核桃','無花果','Bittersweet Cocoa','Walnut','Fig'],
+    descZh: '等量 Espresso 與熱牛奶的完美結合。為真正懂咖啡的人而設。',
+    descEn: 'Equal parts espresso and warm milk. For those who truly know what they want.',
+    keithZh: 'Cortado 是最誠實的飲料。Espresso 好，它就好；不好，你會立刻知道。',
+    keithEn: 'The cortado is unforgiving. Good espresso shines; bad espresso hides nowhere.'
+  },
+  {
+    emoji: '🌾', nameZh: '燕麥奶卡布奇諾', nameEn: 'Oat Milk Cappuccino',
+    tags: ['hot','oat','medium','light','relax','classic'],
+    profile: { acidity:30, sweetness:72, body:68, bitterness:28 },
+    notes: ['燕麥蜂蜜','雲呢拿','焦糖','Oat Honey','Vanilla','Caramel'],
+    descZh: '以燕麥奶替代全脂奶，甜度更自然，質感依然綿密。輕盈而不失深度。',
+    descEn: 'House blend with steamed oat milk. Lighter, naturally sweeter, but full of depth.',
+    keithZh: '植物奶最難的是溫度控制。做好了，它真的很美。',
+    keithEn: 'The hardest part is temperature control. When done right, it\'s genuinely beautiful.'
+  },
+  {
+    emoji: '🍵', nameZh: '冷萃黑咖啡', nameEn: 'Cold Brew Black',
+    tags: ['cold','black','strong','energise','classic'],
+    profile: { acidity:22, sweetness:35, body:85, bitterness:65 },
+    notes: ['黑糖','可可','煙燻木','Dark Sugar','Cocoa','Smoky Oak'],
+    descZh: '十六小時低溫萃取，口感圓潤厚重，咖啡因含量高。認真的黑咖啡。',
+    descEn: 'Sixteen-hour cold extraction. Smooth, heavy-bodied, high caffeine. Serious coffee.',
+    keithZh: '這是給真正需要提神的人準備的。不花俏，直接，有力。',
+    keithEn: 'This is for when you mean business. No frills. Direct. Powerful.'
+  },
+];
+
+// ── STATE ──
+let current = 0;
+let answers = {};
+
+// ── PROGRESS ──
+function buildProgress() {
+  const bar = document.getElementById('progressBar');
+  bar.innerHTML = '';
+  steps.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'progress-dot' + (i < current ? ' done' : i === current ? ' active' : '');
+    bar.appendChild(dot);
+  });
+}
+
+// ── RENDER STEP ──
+function renderStep() {
+  const step = steps[current];
+  document.getElementById('stepEyebrow').textContent = step.eyebrow;
+  document.getElementById('stepQzh').textContent = step.zh;
+  document.getElementById('stepQen').textContent = step.en;
+  const grid = document.getElementById('optionsGrid');
+  grid.className = 'options-grid ' + step.layout;
+  grid.innerHTML = '';
+  step.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.style.animationDelay = `${i * 0.06}s`;
+    btn.innerHTML = `
+      <span class="opt-icon">${opt.icon}</span>
+      <span class="opt-zh">${opt.zh}</span>
+      <span class="opt-en">${opt.en}</span>
+      <span class="opt-check"><svg viewBox="0 0 10 8" fill="none"><path d="M1 4L3.8 7L9 1" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+    `;
+    btn.addEventListener('click', () => selectOption(btn, step.id, opt.value));
+    grid.appendChild(btn);
+  });
+  document.getElementById('nextBtn').disabled = !answers[step.id];
+  buildProgress();
+  const intro = document.getElementById('stepIntro');
+  intro.style.animation = 'none';
+  intro.offsetHeight;
+  intro.style.animation = 'fadeSlide 0.5s ease both';
+}
+
+function selectOption(btn, stepId, value) {
+  document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  answers[stepId] = value;
+  document.getElementById('nextBtn').disabled = false;
+}
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if (current < steps.length - 1) { current++; renderStep(); }
+  else { showResults(); }
+});
+
+// ── SCORING ──
+function scoreDrink(drink) {
+  let s = 0;
+  if (drink.tags.includes(answers.temp)) s += 3;
+  if (answers.milk === 'any') s += 1;
+  else if (drink.tags.includes(answers.milk)) s += 3;
+  if (drink.tags.includes(answers.strength)) s += 2;
+  if (drink.tags.includes(answers.mood)) s += 2;
+  return s;
+}
+
+// ── SHOW RESULTS ──
+function showResults() {
+  document.getElementById('quizWrap').classList.add('hidden');
+  document.getElementById('resultsWrap').classList.add('show');
+  const scored = drinks.map(d => ({...d, score: scoreDrink(d)})).sort((a,b) => b.score - a.score);
+  const top = scored.slice(0, 3);
+  const maxScore = top[0].score;
+  const tempLabel = answers.temp === 'hot' ? '熱飲' : '凍飲';
+  document.getElementById('resultsTitle').textContent = `為您推介的${tempLabel}`;
+  document.getElementById('resultsTitleEn').textContent = `Your personalised ${answers.temp === 'hot' ? 'hot' : 'iced'} coffee picks`;
+  const list = document.getElementById('resultsList');
+  list.innerHTML = '';
+  const ranks = ['🥇 首選','🥈 次選','🥉 第三'];
+  const ranksEn = ['Top Pick','2nd Pick','3rd Pick'];
+  top.forEach((d, i) => {
+    const pct = Math.min(99, Math.round((d.score / (maxScore + 1)) * 100 + (i === 0 ? 5 : 0)));
+    const card = document.createElement('div');
+    card.className = 'result-card';
+    card.innerHTML = `
+      <div class="result-top">
+        <span class="result-emoji">${d.emoji}</span>
+        <div class="result-info">
+          <p class="result-rank">${ranks[i]} · ${ranksEn[i]}</p>
+          <p class="result-name-zh">${d.nameZh}</p>
+          <p class="result-name-en">${d.nameEn}</p>
+        </div>
+        <span class="result-match">${pct}%</span>
+      </div>
+      <div class="result-body">
+        <p class="result-desc-zh">${d.descZh}</p>
+        <p class="result-desc-en">${d.descEn}</p>
+        <div class="result-profile">
+          ${['acidity','sweetness','body','bitterness'].map(k => {
+            const labels = {acidity:'酸度 Acid',sweetness:'甜度 Sweet',body:'醇度 Body',bitterness:'苦度 Bitter'};
+            return `<div class="rp-row"><span class="rp-label">${labels[k]}</span><div class="rp-track"><div class="rp-fill" data-val="${d.profile[k]}"></div></div></div>`;
+          }).join('')}
+        </div>
+        <div class="notes-row">${d.notes.map(n=>`<span class="note-chip">${n}</span>`).join('')}</div>
+        <div class="keith-quote">
+          <p class="kq-label">Keith 說 · Keith's Note</p>
+          <p class="kq-zh">${d.keithZh}</p>
+          <p class="kq-en">${d.keithEn}</p>
+        </div>
+      </div>`;
+    list.appendChild(card);
+  });
+  setTimeout(() => {
+    document.querySelectorAll('.rp-fill').forEach(el => { el.style.width = el.dataset.val + '%'; });
+  }, 200);
+  // Reset egg tap counter each time results show
+  tapCount = 0;
+}
+
+// ── EASTER EGG — hidden in restart button (3 taps) ──
+let tapCount = 0;
+let tapTimer = null;
+let confettiAnim = null;
+const confettiColors = ['#C9893E','#F7F2EA','#ffffff','#B8692A','#EDE4D2','#FFD580','#f5c842'];
+
+const restartBtn = document.getElementById('restartBtn');
+const eggOverlay  = document.getElementById('eggOverlay');
+const eggCanvas   = document.getElementById('eggCanvas');
+const eggHomeBtn  = document.getElementById('eggHomeBtn');
+
+restartBtn.addEventListener('click', () => {
+  tapCount++;
+
+  // Visual pulse feedback on tap 1 & 2
+  if (tapCount === 1 || tapCount === 2) {
+    restartBtn.classList.remove('pulse-1','pulse-2');
+    void restartBtn.offsetWidth;
+    restartBtn.classList.add(tapCount === 1 ? 'pulse-1' : 'pulse-2');
+    setTimeout(() => restartBtn.classList.remove('pulse-1','pulse-2'), 500);
+  }
+
+  clearTimeout(tapTimer);
+
+  if (tapCount >= 3) {
+    // 🥚 EASTER EGG!
+    tapCount = 0;
+    openEgg();
+    return;
+  }
+
+  // After 1.8s of no further taps → normal restart
+  tapTimer = setTimeout(() => {
+    tapCount = 0;
+    doRestart();
+  }, 1800);
+});
+
+function doRestart() {
+  current = 0;
+  answers = {};
+  document.getElementById('resultsWrap').classList.remove('show');
+  document.getElementById('quizWrap').classList.remove('hidden');
+  renderStep();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── EGG OPEN / CLOSE ──
+function openEgg() {
+  eggCanvas.width  = window.innerWidth;
+  eggCanvas.height = window.innerHeight;
+  eggOverlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  startConfetti();
+}
+
+function closeEgg() {
+  eggOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+  stopConfetti();
+}
+
+// 返回主頁 button
+eggHomeBtn.addEventListener('click', () => {
+  closeEgg();
+  // Small delay then restart
+  setTimeout(doRestart, 380);
+});
+
+// Tap backdrop to dismiss too
+document.querySelector('.egg-backdrop').addEventListener('click', closeEgg);
+
+// ── CONFETTI ──
+function startConfetti() {
+  const ctx = eggCanvas.getContext('2d');
+  const W = eggCanvas.width, H = eggCanvas.height;
+  const pts = Array.from({length: 90}, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H - H,
+    r: Math.random() * 6 + 2,
+    speed: Math.random() * 3 + 1.2,
+    color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+    tilt: Math.random() * 12 - 6,
+    ts: (Math.random() - 0.5) * 0.18,
+    alpha: Math.random() * 0.55 + 0.45,
+    rect: Math.random() > 0.45,
+  }));
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    pts.forEach(p => {
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle   = p.color;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.tilt * Math.PI / 180);
+      if (p.rect) ctx.fillRect(-p.r, -p.r * 0.38, p.r * 2, p.r * 0.76);
+      else { ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI*2); ctx.fill(); }
+      ctx.restore();
+      p.y    += p.speed;
+      p.tilt += p.ts;
+      p.x    += Math.sin(p.y * 0.025) * 0.8;
+      if (p.y > H) { p.y = -10; p.x = Math.random() * W; }
+    });
+    confettiAnim = requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function stopConfetti() {
+  cancelAnimationFrame(confettiAnim);
+  const ctx = eggCanvas.getContext('2d');
+  ctx.clearRect(0, 0, eggCanvas.width, eggCanvas.height);
+}
+
+// Init
+renderStep();
+</script>
+</body>
+</html>
